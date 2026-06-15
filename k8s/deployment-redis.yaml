@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: swr.cn-southwest-2.myhuaweicloud.com/cloud-lwd/redis:7-alpine
+        ports:
+        - containerPort: 6379
+        resources:
+          limits:
+            memory: "256Mi"
+        # 修改command：指定rdb存到/data，自动落盘
+        command: ["redis-server", "--requirepass", "$(REDIS_PASSWORD)", "--dir", "/data", "--save", "60", "1"]
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-secret
+              key: password
+
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+
+      imagePullSecrets:
+      - name: default-secret
+
+      volumes:
+      - name: redis-data
+        persistentVolumeClaim:
+          claimName: redis-data-pvc

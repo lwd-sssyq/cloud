@@ -1,0 +1,26 @@
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: data-cleaning
+  namespace: default
+spec:
+  type: Python
+  pythonVersion: "3"
+  mode: cluster
+  image: swr.cn-southwest-2.myhuaweicloud.com/cloud-lwd/pyspark:v9
+  mainApplicationFile: local:///opt/spark/work/data_cleaning.py
+  sparkVersion: "3.4.0"
+  restartPolicy:
+    type: Never
+  sparkConf:
+    "spark.kubernetes.driver.volumes.persistentVolumeClaim.spark-work.mount.path": "/opt/spark/work"
+    "spark.kubernetes.driver.volumes.persistentVolumeClaim.spark-work.mount.readOnly": "false"
+    "spark.kubernetes.driver.volumes.persistentVolumeClaim.spark-work.options.claimName": "spark-work-pvc"
+  driver:
+    cores: 1
+    memory: "1g"
+    serviceAccount: spark
+  executor:
+    cores: 1
+    instances: 2
+    memory: "1g"
